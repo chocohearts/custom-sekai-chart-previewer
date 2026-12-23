@@ -3,11 +3,26 @@ import path from 'node:path'
 
 const projectRoot = path.resolve(import.meta.dirname, '..')
 const workspaceRoot = path.resolve(projectRoot, '..')
-const mmwRoot = process.env.MMW_ROOT ?? path.join(workspaceRoot, 'MikuMikuWorld/MikuMikuWorld')
+const fallbackResRoot = path.join(projectRoot, 'scripts/mmw-res-fallback')
+const siblingMmwRoot = path.join(workspaceRoot, 'MikuMikuWorld/MikuMikuWorld')
+const mmwRoot = [process.env.MMW_ROOT, siblingMmwRoot].filter(Boolean).find((root) => fs.existsSync(root)) ?? null
 const overlayRoot = process.env.PJSK_OVERLAY_ROOT ?? path.join(workspaceRoot, 'pjsekai-overlay-APPEND/assets')
 const backgroundGenRoot = process.env.PJSK_BACKGROUND_GEN_ROOT ?? path.join(workspaceRoot, 'pjsekai-background-gen-rust/crates/core/assets')
 const overlayRendererAssetRoot = process.env.MMW_OVERLAY_ASSET_ROOT ?? path.join(workspaceRoot, 'MikuMikuWorld/tools/overlay_renderer/assets/mmw')
 const openSekaiResultRoot = process.env.OPENSEKAI_RESULT_ROOT ?? path.join(workspaceRoot, 'OpenSekai/Assets/Sekai/assetbundle/resources/tutorial/effect_asset/live/result/default/textures')
+
+function readMmwText(relativePath) {
+  for (const root of [mmwRoot, fallbackResRoot]) {
+    if (!root) {
+      continue
+    }
+    const source = path.join(root, relativePath)
+    if (fs.existsSync(source)) {
+      return fs.readFileSync(source, 'utf8')
+    }
+  }
+  throw new Error(`Missing source file: ${relativePath}`)
+}
 
 const assetCopies = [
   ['res/editor/default.png', 'public/assets/mmw/default.png'],
@@ -211,10 +226,14 @@ function escapeCppString(value) {
 }
 
 for (const [from, to] of assetCopies) {
-  const source = path.join(mmwRoot, from)
+  const source = mmwRoot ? path.join(mmwRoot, from) : ''
   const target = path.join(projectRoot, to)
-  ensureDir(path.dirname(target))
-  fs.copyFileSync(source, target)
+  if (source && fs.existsSync(source)) {
+    ensureDir(path.dirname(target))
+    fs.copyFileSync(source, target)
+  } else if (!fs.existsSync(target)) {
+    console.warn(`Skipped missing asset: ${from}`)
+  }
 }
 
 if (fs.existsSync(overlayRoot)) {
@@ -243,8 +262,12 @@ for (const [from, to] of overlayDirCopies) {
 for (const [from, to] of fontCopies) {
   const source = path.join(overlayRendererAssetRoot, from)
   const target = path.join(projectRoot, to)
-  ensureDir(path.dirname(target))
-  fs.copyFileSync(source, target)
+  if (fs.existsSync(source)) {
+    ensureDir(path.dirname(target))
+    fs.copyFileSync(source, target)
+  } else if (!fs.existsSync(target)) {
+    console.warn(`Skipped missing font: ${from}`)
+  }
 }
 
 if (fs.existsSync(backgroundGenRoot)) {
@@ -264,28 +287,27 @@ if (fs.existsSync(openSekaiResultRoot)) {
 
 for (const profile of [0, 1]) {
   for (const effectName of effectNames) {
-    const source = path.join(mmwRoot, `res/effect/${profile}`, `${effectName}.json`)
+    const source = mmwRoot ? path.join(mmwRoot, `res/effect/${profile}`, `${effectName}.json`) : ''
     const target = path.join(projectRoot, 'public/assets/mmw/effects', String(profile), `${effectName}.json`)
-    ensureDir(path.dirname(target))
-    fs.copyFileSync(source, target)
+    if (source && fs.existsSync(source)) {
+      ensureDir(path.dirname(target))
+      fs.copyFileSync(source, target)
+    } else if (!fs.existsSync(target)) {
+      throw new Error(`Missing effect definition: ${effectName}.json (profile ${profile})`)
+    }
   }
 }
 
 const atlases = Object.fromEntries(
-  Object.entries(atlasSources).map(([key, relativePath]) => {
-    const source = path.join(mmwRoot, relativePath)
-    return [key, parseAtlas(fs.readFileSync(source, 'utf8'))]
-  }),
+  Object.entries(atlasSources).map(([key, relativePath]) => [key, parseAtlas(readMmwText(relativePath))]),
 )
 
-const transforms = parseTransforms(
-  fs.readFileSync(path.join(mmwRoot, 'res/effect/transform.txt'), 'utf8'),
-).slice(0, 18)
+const transforms = parseTransforms(readMmwText('res/effect/transform.txt')).slice(0, 18)
 
 const embeddedEffectsByProfile = [0, 1].map((profile) =>
   effectNames.map((name) => ({
     name,
-    json: fs.readFileSync(path.join(mmwRoot, `res/effect/${profile}`, `${name}.json`), 'utf8'),
+    json: fs.readFileSync(path.join(projectRoot, 'public/assets/mmw/effects', String(profile), `${name}.json`), 'utf8'),
   })),
 )
 

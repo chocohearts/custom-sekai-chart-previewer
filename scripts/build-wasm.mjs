@@ -8,9 +8,10 @@ const projectRoot = path.resolve(import.meta.dirname, '..')
 const susToJsonProjectCandidates = [
   process.env.SEKAI_SUS_TO_JSON_ROOT,
   path.resolve(projectRoot, '../Sekai-SUS-Parser/SusToJsonCpp'),
+  path.join(projectRoot, 'native/sus-to-json'),
 ].filter(Boolean)
 const susToJsonProjectRoot = susToJsonProjectCandidates.find((candidate) =>
-  fs.existsSync(path.join(candidate, 'CMakeLists.txt')),
+  fs.existsSync(path.join(candidate, 'src/wasm.cpp')),
 ) ?? susToJsonProjectCandidates[0]
 const generatedDir = path.join(projectRoot, 'src/generated')
 const publicWasmDir = path.join(projectRoot, 'public/wasm')
@@ -26,8 +27,31 @@ function hasExecutable(name) {
   }
 }
 
+function findEmscriptenBinDir() {
+  const candidates = [
+    process.env.EMSDK ? path.join(process.env.EMSDK, 'upstream/emscripten') : null,
+    path.join(os.homedir(), 'emsdk/upstream/emscripten'),
+    path.join(os.homedir(), '.emsdk/upstream/emscripten'),
+    'C:/emsdk/upstream/emscripten',
+  ].filter(Boolean)
+  return (
+    candidates.find((dir) =>
+      ['emcc', 'emcc.bat', 'emcc.exe', 'emcc.py'].some((file) => fs.existsSync(path.join(dir, file))),
+    ) ?? null
+  )
+}
+
 if (!hasExecutable('emcc')) {
-  throw new Error('Missing `emcc`. Install Emscripten first, then rerun the build.')
+  const emscriptenBinDir = findEmscriptenBinDir()
+  if (!emscriptenBinDir) {
+    throw new Error('Missing `emcc`. Install Emscripten first, then rerun the build.')
+  }
+  process.env.PATH = `${emscriptenBinDir}${path.delimiter}${process.env.PATH ?? ''}`
+  process.env.EMSDK ??= path.resolve(emscriptenBinDir, '../..')
+}
+
+if (!hasExecutable('em++')) {
+  throw new Error('Missing `em++`. Install Emscripten first, then rerun the build.')
 }
 
 fs.mkdirSync(generatedDir, { recursive: true })
@@ -56,7 +80,7 @@ const sourceFiles = [
 ]
 
 execFileSync(
-  'emcc',
+  'em++',   
   [
     ...sourceFiles,
     '-std=c++20',
@@ -161,23 +185,41 @@ fs.writeFileSync(
   `export const mmwWasmFilename = '${hashedWasmName}'\nexport const mmwWasmHash = '${wasmHash}'\n`,
 )
 
-if (!fs.existsSync(path.join(susToJsonProjectRoot, 'CMakeLists.txt'))) {
+if (!fs.existsSync(path.join(susToJsonProjectRoot, 'src/wasm.cpp'))) {
   throw new Error(`Missing SUS to JSON wasm source: ${susToJsonProjectRoot}`)
 }
 
 const susToJsonBuildDir = path.join(os.tmpdir(), 'sekai-mmw-preview-sus-to-json-wasm')
 fs.rmSync(susToJsonBuildDir, { recursive: true, force: true })
+fs.mkdirSync(susToJsonBuildDir, { recursive: true })
 execFileSync(
-  'emcmake',
-  ['cmake', '-S', susToJsonProjectRoot, '-B', susToJsonBuildDir],
-  {
-    cwd: projectRoot,
-    stdio: 'inherit',
-  },
-)
-execFileSync(
-  'cmake',
-  ['--build', susToJsonBuildDir, '--target', 'sus_to_json_wasm'],
+  'em++',
+  [
+    path.join(susToJsonProjectRoot, 'src/SusToJson.cpp'),
+    path.join(susToJsonProjectRoot, 'src/wasm.cpp'),
+    '-std=c++17',
+    '-O3',
+    '-I',
+    path.join(susToJsonProjectRoot, 'include'),
+    '-s',
+    'MODULARIZE=1',
+    '-s',
+    'EXPORT_ES6=1',
+    '-s',
+    'ENVIRONMENT=web',
+    '-s',
+    'EXPORT_NAME=SusToJsonModule',
+    '-s',
+    'ALLOW_MEMORY_GROWTH=1',
+    '-s',
+    'STACK_SIZE=2MB',
+    '-s',
+    "EXPORTED_FUNCTIONS=['_sus_to_json','_sus_combo_count','_sus_free','_malloc','_free']",
+    '-s',
+    "EXPORTED_RUNTIME_METHODS=['ccall','cwrap','UTF8ToString','stringToNewUTF8']",
+    '-o',
+    path.join(susToJsonBuildDir, 'sus_to_json_wasm.js'),
+  ],
   {
     cwd: projectRoot,
     stdio: 'inherit',
