@@ -11,9 +11,9 @@ export default defineConfig({
       includeManifestIcons: false,
       manifest: {
         id: '/',
-        name: 'SEKAI MMW Preview',
-        short_name: 'MMW Preview',
-        description: 'Project SEKAI 风格 SUS 谱面预览器',
+        name: 'Custom SEKAI Chart Previewer',
+        short_name: 'Custom SEKAI',
+        description: 'Project SEKAI style SUS chart previewer',
         theme_color: '#0b1930',
         background_color: '#081018',
         display: 'standalone',

@@ -173,11 +173,11 @@ export function setupPwaUpdatePrompt() {
         offlineToastNode = null
       }
 
-      const { toast, actions } = createToast('发现新版本', '点击立即更新以加载最新资源。')
+      const { toast, actions } = createToast('New Version Available', 'Click Update Now to load the latest resources.')
 
       const dismissBtn = document.createElement('button')
       dismissBtn.type = 'button'
-      dismissBtn.textContent = '稍后'
+      dismissBtn.textContent = 'Later'
       dismissBtn.addEventListener('click', () => {
         dismissToast(updateToastNode)
         updateToastNode = null
@@ -186,15 +186,15 @@ export function setupPwaUpdatePrompt() {
       const updateBtn = document.createElement('button')
       updateBtn.type = 'button'
       updateBtn.className = 'primary'
-      updateBtn.textContent = '立即更新'
+      updateBtn.textContent = 'Update Now'
       updateBtn.addEventListener('click', async () => {
         try {
           updateBtn.disabled = true
-          updateBtn.textContent = '更新中…'
+          updateBtn.textContent = 'Updating…'
           await updateSW(true)
         } catch {
           updateBtn.disabled = false
-          updateBtn.textContent = '立即更新'
+          updateBtn.textContent = 'Update Now'
         }
       })
 
@@ -208,11 +208,11 @@ export function setupPwaUpdatePrompt() {
       if (offlineToastNode || updateToastNode) {
         return
       }
-      const { toast, actions } = createToast('资源缓存完成', '离线模式已可用，后续加载会更快。')
+      const { toast, actions } = createToast('Caching Complete', 'Offline mode is ready. Future loads will be faster.')
 
       const closeBtn = document.createElement('button')
       closeBtn.type = 'button'
-      closeBtn.textContent = '知道了'
+      closeBtn.textContent = 'Got It'
       closeBtn.addEventListener('click', () => {
         dismissToast(offlineToastNode)
         offlineToastNode = null

@@ -40,13 +40,13 @@ function throwIfConverterError(jsonText: string) {
   try {
     const parsed = JSON.parse(jsonText) as { error?: unknown }
     if (typeof parsed.error === 'string' && parsed.error) {
-      throw new Error(`SUS 转 JSON 失败：${parsed.error}`)
+      throw new Error(`SUS to JSON conversion failed: ${parsed.error}`)
     }
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith('SUS 转 JSON 失败：')) {
+    if (error instanceof Error && error.message.startsWith('SUS to JSON conversion failed: ')) {
       throw error
     }
-    throw new Error(`SUS 转 JSON 失败：${jsonText}`)
+    throw new Error(`SUS to JSON conversion failed: ${jsonText}`)
   }
 }
 
@@ -57,7 +57,7 @@ export async function convertSusToCustomScoreJson(susText: string, needCombo = f
   try {
     outputPtr = module._sus_to_json(inputPtr, needCombo ? 1 : 0)
     if (!outputPtr) {
-      throw new Error('SUS 转 JSON 失败：wasm 没有返回结果')
+      throw new Error('SUS to JSON conversion failed: wasm returned no result')
     }
     const jsonText = module.UTF8ToString(outputPtr)
     throwIfConverterError(jsonText)

@@ -119,7 +119,7 @@ app.innerHTML = `
   <div class="app-layout">
     <aside class="app-sidebar">
       <div class="sidebar-header">
-        <div class="sidebar-brand">PJSK谱面在线预览</div>
+        <div class="sidebar-brand">Custom SEKAI Chart Previewer</div>
         <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -129,23 +129,23 @@ app.innerHTML = `
         </button>
       </div>
       <nav class="sidebar-nav" id="sidebar-nav">
-        <a href="/" class="nav-link">主页</a>
-        <a href="/upload" class="nav-link">加载自制谱</a>
-        <a href="/preview" class="nav-link is-active">预览页</a>
-        <a href="/about" class="nav-link">关于</a>
-        <a href="https://viewer.unipjsk.com/musics" target="_blank" rel="noreferrer" class="nav-link">官服歌曲</a>
+        <a href="/" class="nav-link">Home</a>
+        <a href="/upload" class="nav-link">Load Custom Chart</a>
+        <a href="/preview" class="nav-link is-active">Preview</a>
+        <a href="/about" class="nav-link">About</a>
+        <a href="https://viewer.unipjsk.com/musics" target="_blank" rel="noreferrer" class="nav-link">Official Songs</a>
       </nav>
     </aside>
     <main class="app-main">
       <div class="app-shell" id="app-shell">
         <section class="preview-panel" id="preview-panel">
           <canvas class="preview-canvas" id="preview-canvas"></canvas>
-          <button class="exit-fullscreen-button" id="exit-fullscreen-button" type="button" hidden title="退出全屏" aria-label="退出全屏"></button>
-          <button class="lock-controls-button" id="lock-controls-button" type="button" hidden title="锁定控制栏" aria-label="锁定控制栏"></button>
+          <button class="exit-fullscreen-button" id="exit-fullscreen-button" type="button" hidden title="Exit Fullscreen" aria-label="Exit Fullscreen"></button>
+          <button class="lock-controls-button" id="lock-controls-button" type="button" hidden title="Lock Controls" aria-label="Lock Controls"></button>
           <div class="status-layer" id="status-layer">
             <div class="status-card">
-              <div class="status-title" id="status-title">正在初始化预览</div>
-              <div class="status-text" id="status-text">加载 wasm 模块和原生 Overlay 资源中…</div>
+              <div class="status-title" id="status-title">Initializing preview</div>
+              <div class="status-text" id="status-text">Loading wasm module and native overlay assets…</div>
               <div class="status-progress" id="status-progress" hidden>
                 <div class="status-progress-track">
                   <div class="status-progress-fill" id="status-progress-fill"></div>
@@ -156,15 +156,15 @@ app.innerHTML = `
           </div>
           <div class="unlock-layer" id="unlock-layer" hidden>
             <div class="unlock-card">
-              <div class="status-title">浏览器需要一次点击来启动音频</div>
-              <div class="status-text">点击后会继续当前播放请求，BGM 与 key 音会按同一时间轴同步。</div>
-              <button class="unlock-button" id="unlock-button" type="button">启动音频</button>
+              <div class="status-title">The browser needs a click to start audio</div>
+              <div class="status-text">After you click, the current playback request continues. BGM and key sounds stay in sync on the same timeline.</div>
+              <button class="unlock-button" id="unlock-button" type="button">Start Audio</button>
             </div>
           </div>
           <div class="bgm-loading-layer" id="bgm-loading-layer" hidden>
             <div class="status-card">
-              <div class="status-title">正在加载歌曲</div>
-              <div class="status-text">BGM 还在解码，请稍候。</div>
+              <div class="status-title">Loading song</div>
+              <div class="status-text">BGM is still decoding. Please wait.</div>
             </div>
           </div>
         </section>
@@ -178,7 +178,7 @@ app.innerHTML = `
           </div>
           <div class="controls-row controls-row-speed">
             <label>
-              速度
+              Speed
               <select id="speed-select">
                 <option value="0.25">0.25x</option>
                 <option value="0.5">0.5x</option>
@@ -191,34 +191,34 @@ app.innerHTML = `
             </label>
             <label class="note-speed" aria-label="noteSpeed">
               noteSpeed
-              <button id="note-speed-minus-one-button" type="button" class="secondary note-speed-step" aria-label="降低 noteSpeed 1">-1</button>
-              <button id="note-speed-minus-point-one-button" type="button" class="secondary note-speed-step" aria-label="降低 noteSpeed 0.1">-0.1</button>
+              <button id="note-speed-minus-one-button" type="button" class="secondary note-speed-step" aria-label="Decrease noteSpeed by 1">-1</button>
+              <button id="note-speed-minus-point-one-button" type="button" class="secondary note-speed-step" aria-label="Decrease noteSpeed by 0.1">-0.1</button>
               <output id="note-speed-output">10.5</output>
-              <button id="note-speed-plus-point-one-button" type="button" class="secondary note-speed-step" aria-label="提高 noteSpeed 0.1">+0.1</button>
-              <button id="note-speed-plus-one-button" type="button" class="secondary note-speed-step" aria-label="提高 noteSpeed 1">+1</button>
+              <button id="note-speed-plus-point-one-button" type="button" class="secondary note-speed-step" aria-label="Increase noteSpeed by 0.1">+0.1</button>
+              <button id="note-speed-plus-one-button" type="button" class="secondary note-speed-step" aria-label="Increase noteSpeed by 1">+1</button>
             </label>
             <label class="background-brightness" aria-label="backgroundBrightness">
-              背景亮度
+              Background Brightness
               <input id="background-brightness-input" type="range" min="60" max="100" step="1" value="100" />
               <output id="background-brightness-output">100%</output>
             </label>
             <label class="alpha-control" aria-label="guideAlpha">
-              Guide 浓度
+              Guide Opacity
               <input id="guide-alpha-input" type="range" min="0" max="100" step="1" value="50" />
               <output id="guide-alpha-output">50%</output>
             </label>
             <label class="alpha-control" aria-label="holdAlpha">
-              长条透明度
+              Hold Opacity
               <input id="hold-alpha-input" type="range" min="0" max="100" step="1" value="74" />
               <output id="hold-alpha-output">74%</output>
             </label>
             <label class="audio-volume" aria-label="bgmVolume">
-              BGM 音量
+              BGM Volume
               <input id="bgm-volume-input" type="range" min="0" max="100" step="1" value="100" />
               <output id="bgm-volume-output">100%</output>
             </label>
             <label class="audio-volume" aria-label="soundVolume">
-              音效音量
+              Sound Volume
               <input id="sound-volume-input" type="range" min="0" max="100" step="1" value="100" />
               <output id="sound-volume-output">100%</output>
             </label>
@@ -230,7 +230,7 @@ app.innerHTML = `
               </select>
             </label>
             <label class="stage-cover" aria-label="stageCover">
-              上隐
+              Stage Cover
               <input id="stage-cover-input" type="range" min="0" max="100" step="1" value="0" />
               <output id="stage-cover-output">0%</output>
             </label>
@@ -238,7 +238,7 @@ app.innerHTML = `
           <div class="controls-row controls-row-toggle">
             <label class="toggle-control">
               <input id="low-effects-input" type="checkbox" />
-              低特效
+              Low Effects
             </label>
             <label class="toggle-control">
               <input id="mirror-input" type="checkbox" />
@@ -246,95 +246,95 @@ app.innerHTML = `
             </label>
             <label class="toggle-control">
               <input id="simultaneous-line-input" type="checkbox" checked />
-              双押线
+              Simultaneous Lines
             </label>
             <label class="toggle-control">
               <input id="low-resolution-input" type="checkbox" />
-              低分辨率
+              Low Resolution
             </label>
           </div>
           <div class="controls-row controls-row-fullscreen">
-            <button id="web-fullscreen-toggle" type="button" class="secondary has-icon" hidden title="网页全屏" aria-label="网页全屏"></button>
-            <button id="fullscreen-toggle" type="button" class="secondary has-icon" title="全屏" aria-label="全屏"></button>
-            <div class="ios-hint" id="ios-hint" hidden>iPad 请用网页全屏</div>
+            <button id="web-fullscreen-toggle" type="button" class="secondary has-icon" hidden title="Web Fullscreen" aria-label="Web Fullscreen"></button>
+            <button id="fullscreen-toggle" type="button" class="secondary has-icon" title="Fullscreen" aria-label="Fullscreen"></button>
+            <div class="ios-hint" id="ios-hint" hidden>On iPad, use Web Fullscreen</div>
           </div>
           <div class="warning-text" id="warning-text"></div>
           <div class="local-loader-panel" id="local-loader-panel" hidden>
-            <div class="local-loader-title">本地预览模式</div>
-            <div class="local-loader-text">未检测到 URL 参数。上传本地文件并填写参数后，点击加载即可预览。</div>
+            <div class="local-loader-title">Local Preview Mode</div>
+            <div class="local-loader-text">No URL parameters found. Upload local files, fill in the fields, and click Load to preview.</div>
             <form class="local-loader-form" id="local-loader-form">
               <table class="local-loader-table">
                 <tbody>
                   <tr>
-                    <th><label for="local-sus-input">谱面文件</label></th>
+                    <th><label for="local-sus-input">Chart File</label></th>
                     <td><input id="local-sus-input" type="file" accept=".sus,.json,text/plain,application/json" required /></td>
                   </tr>
                   <tr>
-                    <th><label for="local-bgm-input">BGM（可选）</label></th>
+                    <th><label for="local-bgm-input">BGM (Optional)</label></th>
                     <td><input id="local-bgm-input" type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a,.aac,.flac" /></td>
                   </tr>
                   <tr>
-                    <th><label for="local-cover-input">曲绘（可选）</label></th>
+                    <th><label for="local-cover-input">Cover Art (Optional)</label></th>
                     <td><input id="local-cover-input" type="file" accept="image/*" /></td>
                   </tr>
                   <tr>
-                    <th><label for="local-offset-input">offset（ms）</label></th>
-                    <td><input id="local-offset-input" type="text" inputmode="decimal" placeholder="例如 9000" /></td>
+                    <th><label for="local-offset-input">offset (ms)</label></th>
+                    <td><input id="local-offset-input" type="text" inputmode="decimal" placeholder="e.g. 9000" /></td>
                   </tr>
                   <tr>
-                    <th><label for="local-difficulty-input">难度</label></th>
-                    <td><input id="local-difficulty-input" type="text" placeholder="0-6 或 EASY/NORMAL/..." /></td>
+                    <th><label for="local-difficulty-input">Difficulty</label></th>
+                    <td><input id="local-difficulty-input" type="text" placeholder="0-6 or EASY/NORMAL/..." /></td>
                   </tr>
                   <tr>
-                    <th><label for="local-title-input">曲名</label></th>
+                    <th><label for="local-title-input">Song Title</label></th>
                     <td><input id="local-title-input" type="text" /></td>
                   </tr>
                   <tr>
-                    <th><label for="local-lyricist-input">作词</label></th>
+                    <th><label for="local-lyricist-input">Lyricist</label></th>
                     <td><input id="local-lyricist-input" type="text" /></td>
                   </tr>
                   <tr>
-                    <th><label for="local-composer-input">作曲</label></th>
+                    <th><label for="local-composer-input">Composer</label></th>
                     <td><input id="local-composer-input" type="text" /></td>
                   </tr>
                   <tr>
-                    <th><label for="local-arranger-input">编曲</label></th>
+                    <th><label for="local-arranger-input">Arranger</label></th>
                     <td><input id="local-arranger-input" type="text" /></td>
                   </tr>
                   <tr>
-                    <th><label for="local-vocal-input">演唱</label></th>
+                    <th><label for="local-vocal-input">Vocal</label></th>
                     <td><input id="local-vocal-input" type="text" /></td>
                   </tr>
                   <tr>
-                    <th>自制谱 Info</th>
+                    <th>Custom Chart Info</th>
                     <td>
                       <label class="local-lock-toggle">
                         <input id="local-custom-score-info-input" type="checkbox" />
-                        显示自制谱图标和信息
+                        Show custom chart icon and info
                       </label>
                     </td>
                   </tr>
                   <tr>
-                    <th><label for="local-score-title-input">谱面标题</label></th>
-                    <td><input id="local-score-title-input" type="text" placeholder="默认使用曲名" /></td>
+                    <th><label for="local-score-title-input">Chart Title</label></th>
+                    <td><input id="local-score-title-input" type="text" placeholder="Defaults to song title" /></td>
                   </tr>
                   <tr>
-                    <th><label for="local-score-creator-input">谱面作者</label></th>
+                    <th><label for="local-score-creator-input">Chart Creator</label></th>
                     <td><input id="local-score-creator-input" type="text" /></td>
                   </tr>
                   <tr>
-                    <th>全屏锁屏组件</th>
+                    <th>Fullscreen Lock Component</th>
                     <td>
                       <label class="local-lock-toggle">
                         <input id="local-show-lock-input" type="checkbox" checked />
-                        是否显示锁屏组件
+                        Show lock component
                       </label>
                     </td>
                   </tr>
                 </tbody>
               </table>
               <div class="local-loader-actions">
-                <button id="local-loader-submit" type="submit">加载本地预览</button>
+                <button id="local-loader-submit" type="submit">Load Local Preview</button>
               </div>
             </form>
           </div>
@@ -701,8 +701,8 @@ function setStatusProgress(progress: DownloadProgressState | null) {
   statusProgress.hidden = false
   statusProgressFill.style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`
   statusProgressLabel.textContent = knownTotal
-    ? `${Math.round(ratio * 100)}% · ${progress.completedItems}/${progress.totalItems} 项`
-    : `${progress.completedItems}/${progress.totalItems} 项`
+    ? `${Math.round(ratio * 100)}% · ${progress.completedItems}/${progress.totalItems} items`
+    : `${progress.completedItems}/${progress.totalItems} items`
 }
 
 function formatTime(value: number) {
@@ -732,7 +732,7 @@ function setLocalLoaderVisible(visible: boolean) {
 
 function setLocalLoaderBusy(busy: boolean) {
   localLoaderSubmit.disabled = busy
-  localLoaderSubmit.textContent = busy ? '正在加载…' : '加载本地预览'
+  localLoaderSubmit.textContent = busy ? 'Loading…' : 'Load Local Preview'
 }
 
 function readOptionalTextInput(input: HTMLInputElement) {
@@ -747,7 +747,7 @@ function readOptionalOffsetMsInput(input: HTMLInputElement) {
   }
   const parsed = Number.parseFloat(trimmed)
   if (!Number.isFinite(parsed)) {
-    throw new Error('offset 必须是数字（毫秒）。')
+    throw new Error('offset must be a number (milliseconds).')
   }
   return parsed
 }
@@ -889,9 +889,9 @@ async function ensureStaticResourcesLoaded() {
   staticResourcesPromise = (async () => {
     const manifest = buildStaticAssetManifest()
     const entries = [
-      ...manifest.assets.map((entry) => ({ ...entry, kind: 'asset' as const, label: '静态贴图' })),
-      ...manifest.fonts.map((entry) => ({ ...entry, kind: 'font' as const, label: '字体资源' })),
-      ...manifest.sounds.map((entry) => ({ ...entry, kind: 'sound' as const, label: '音效资源' })),
+      ...manifest.assets.map((entry) => ({ ...entry, kind: 'asset' as const, label: 'static textures' })),
+      ...manifest.fonts.map((entry) => ({ ...entry, kind: 'font' as const, label: 'font resources' })),
+      ...manifest.sounds.map((entry) => ({ ...entry, kind: 'sound' as const, label: 'sound resources' })),
     ]
     const progressByUrl = new Map<string, { loaded: number; total: number }>()
     let completedItems = 0
@@ -906,8 +906,8 @@ async function ensureStaticResourcesLoaded() {
       }
       statusText.textContent =
         totalBytes > 0
-          ? `正在下载并缓存 ${label}。已下载 ${formatBytes(loadedBytes)} / ${formatBytes(totalBytes)}。`
-          : `正在下载并缓存 ${label}。`
+          ? `Downloading and caching ${label}. Downloaded ${formatBytes(loadedBytes)} / ${formatBytes(totalBytes)}.`
+          : `Downloading and caching ${label}.`
       setStatusProgress({
         completedItems,
         loadedBytes,
@@ -941,7 +941,7 @@ async function ensureStaticResourcesLoaded() {
     await Promise.all(entries.filter((entry) => entry.kind === 'font').map(loadEntry))
     const soundResults = await Promise.allSettled(entries.filter((entry) => entry.kind === 'sound').map(loadEntry))
     if (soundResults.some((result) => result.status === 'rejected')) {
-      resourceWarningMessage = '部分 key 音资源加载失败，可能会缺少音效。'
+      resourceWarningMessage = 'Some key sound resources failed to load. Sound effects may be missing.'
     }
   })()
 
@@ -994,7 +994,7 @@ function updateUi(force = false) {
   timeReadout.textContent = `${formatTime(currentSnapshot.currentTimeSec)} / ${formatTime(currentSnapshot.durationSec)}`
 
   if (playToggle.dataset.state !== playState) {
-    const playLabel = playState === 'playing' ? '暂停' : '播放'
+    const playLabel = playState === 'playing' ? 'Pause' : 'Play'
     playToggle.innerHTML = renderTextIconButton(playState === 'playing' ? ICON_PAUSE : ICON_PLAY, playLabel)
     playToggle.title = playLabel
     playToggle.setAttribute('aria-label', playLabel)
@@ -1046,12 +1046,12 @@ async function loadPreparedPreview(
   let loaderScoreFormat = scoreFormat
 
   if (scoreFormat === 'sus') {
-    setStatus('正在转换谱面', '正在使用 sus2json wasm 转换 SUS。')
+    setStatus('Converting chart', 'Converting SUS with sus2json wasm.')
     loaderScoreText = await convertSusToCustomScoreJson(scoreText)
     loaderScoreFormat = 'custom-score-json'
   }
 
-  setStatus('正在初始化谱面', `正在把${loaderScoreFormat === 'custom-score-json' ? '自制 JSON' : ' SUS'}、背景、HUD 和音频交给 wasm。`)
+  setStatus('Initializing chart', `Passing ${loaderScoreFormat === 'custom-score-json' ? 'custom JSON' : 'SUS'}, background, HUD, and audio to wasm.`)
   await player.loadSession({
     scoreText: loaderScoreText,
     scoreFormat: loaderScoreFormat,
@@ -1092,7 +1092,7 @@ async function loadPreviewFromUrlParams(params: UrlPreviewParams) {
         completedItems += 1
       }
     }
-    setStatus('正在下载谱面资源', totalBytes > 0 ? `已下载 ${formatBytes(loadedBytes)} / ${formatBytes(totalBytes)}。` : '正在下载谱面、BGM 与曲绘…')
+    setStatus('Downloading chart resources', totalBytes > 0 ? `Downloaded ${formatBytes(loadedBytes)} / ${formatBytes(totalBytes)}.` : 'Downloading chart, BGM, and cover art…')
     setStatusProgress({
       completedItems,
       loadedBytes,
@@ -1105,7 +1105,7 @@ async function loadPreviewFromUrlParams(params: UrlPreviewParams) {
     ? fetchArrayBuffer(params.bgm, FETCH_TIMEOUT_MS, (loaded, total) => updateRemoteProgress('bgm', loaded, total))
         .then(toBytes)
         .catch((error: unknown) => {
-          sessionWarningMessage = error instanceof Error ? `${error.message}，已切换为静音预览。` : 'BGM 加载失败，已切换为静音预览。'
+          sessionWarningMessage = error instanceof Error ? `${error.message}. Switched to silent preview.` : 'BGM failed to load. Switched to silent preview.'
           return null
         })
     : Promise.resolve<Uint8Array | null>(null)
@@ -1114,7 +1114,7 @@ async function loadPreviewFromUrlParams(params: UrlPreviewParams) {
     ? fetchArrayBuffer(params.cover, FETCH_TIMEOUT_MS, (loaded, total) => updateRemoteProgress('cover', loaded, total))
         .then(toBytes)
         .catch((error: unknown) => {
-          sessionWarningMessage = error instanceof Error ? `${error.message}，已使用默认背景。` : '曲绘加载失败，已使用默认背景。'
+          sessionWarningMessage = error instanceof Error ? `${error.message}. Using default background.` : 'Cover art failed to load. Using default background.'
           return null
         })
     : Promise.resolve<Uint8Array | null>(null)
@@ -1161,7 +1161,7 @@ function resolvePostedScore(payload: PostedPreviewPayload) {
       scoreFormat: 'custom-score-json' as const,
     }
   }
-  throw new Error('postMessage 谱面内容为空')
+  throw new Error('postMessage chart content is empty')
 }
 
 function pickPostedInfoText(info: Record<string, unknown> | null, keys: string[]) {
@@ -1198,10 +1198,10 @@ async function fetchPostedResource(url: string | null | undefined, key: 'bgm' | 
     return await fetchArrayBuffer(url, FETCH_TIMEOUT_MS).then(toBytes)
   } catch (error) {
     sessionWarningMessage = error instanceof Error
-      ? `${error.message}，${key === 'bgm' ? '已切换为静音预览。' : '已使用默认背景。'}`
+      ? `${error.message}. ${key === 'bgm' ? 'Switched to silent preview.' : 'Using default background.'}`
       : key === 'bgm'
-        ? 'BGM 加载失败，已切换为静音预览。'
-        : '曲绘加载失败，已使用默认背景。'
+        ? 'BGM failed to load. Switched to silent preview.'
+        : 'Cover art failed to load. Using default background.'
     return null
   }
 }
@@ -1210,7 +1210,7 @@ async function loadPreviewFromPostedPayload(payload: PostedPreviewPayload) {
   if (!runtimeReady) {
     pendingPostedPreviewPayload = payload
     setLocalLoaderVisible(false)
-    setStatus('正在等待预览器初始化', '已收到父页面发送的谱面，正在等待 wasm 准备完成。')
+    setStatus('Waiting for previewer to initialize', 'Received chart from parent page. Waiting for wasm to be ready.')
     return
   }
   if (payload.requestId && payload.requestId === handledPostedPreviewRequestId) {
@@ -1223,7 +1223,7 @@ async function loadPreviewFromPostedPayload(payload: PostedPreviewPayload) {
   const { scoreText, scoreFormat } = resolvePostedScore(payload)
   const customScoreInfo = resolvePostedCustomScoreInfo(payload)
   setLocalLoaderVisible(false)
-  setStatus('正在接收谱面', '正在从父页面接收谱面数据。')
+  setStatus('Receiving chart', 'Receiving chart data from the parent page.')
 
   const params: UrlPreviewParams = {
     sus: scoreFormat === 'sus' ? 'postmessage://chart.sus' : '',
@@ -1245,7 +1245,7 @@ async function loadPreviewFromPostedPayload(payload: PostedPreviewPayload) {
     extra: null,
   }
 
-  setStatus('正在下载附加资源', '正在下载 BGM 与曲绘。')
+  setStatus('Downloading extra resources', 'Downloading BGM and cover art.')
   const [bgmBytes, coverBytes] = await Promise.all([
     fetchPostedResource(payload.bgm, 'bgm'),
     fetchPostedResource(payload.cover, 'cover'),
@@ -1272,7 +1272,7 @@ function installPostMessageLoader() {
       pushDebugError(error)
       const message = error instanceof Error ? error.message : 'Unknown error'
       currentSnapshot = { ...EMPTY_SNAPSHOT, transportState: 'error', warnings: message }
-      setStatus('postMessage 预览加载失败', message)
+      setStatus('postMessage preview failed to load', message)
       updateUi(true)
     })
   })
@@ -1321,7 +1321,7 @@ async function handleLocalLoaderSubmit(event: SubmitEvent) {
   event.preventDefault()
   const susFile = localSusInput.files?.[0]
   if (!susFile) {
-    setStatus('缺少谱面文件', '请选择本地 SUS 或自制 JSON 谱面文件。')
+    setStatus('Missing chart file', 'Select a local SUS or custom JSON chart file.')
     return
   }
 
@@ -1349,7 +1349,7 @@ async function handleLocalLoaderSubmit(event: SubmitEvent) {
     pushDebugError(error)
     const message = error instanceof Error ? error.message : 'Unknown error'
     currentSnapshot = { ...EMPTY_SNAPSHOT, transportState: 'error', warnings: message }
-    setStatus('本地预览加载失败', message)
+    setStatus('Local preview failed to load', message)
     updateUi(true)
   } finally {
     setLocalLoaderBusy(false)
@@ -1455,18 +1455,18 @@ function applyFullscreenUi() {
   iosHint.hidden = !isIPad || isFullscreen
   exitFullscreenButton.innerHTML = ICON_EXIT_FULLSCREEN
   lockControlsButton.innerHTML = controlsLocked ? ICON_LOCKED : ICON_UNLOCKED
-  lockControlsButton.title = controlsLocked ? '解锁控制栏' : '锁定控制栏'
-  lockControlsButton.setAttribute('aria-label', controlsLocked ? '解锁控制栏' : '锁定控制栏')
+  lockControlsButton.title = controlsLocked ? 'Unlock Controls' : 'Lock Controls'
+  lockControlsButton.setAttribute('aria-label', controlsLocked ? 'Unlock Controls' : 'Lock Controls')
   const shouldHideControls = isFullscreen && (recordingControlsMode ? !controlsVisible : controlsLocked || !controlsVisible)
   controlsPanel.classList.toggle('hidden-controls', shouldHideControls)
-  const fullscreenLabel = isFullscreen ? '退出全屏' : isIOS ? '系统全屏' : '全屏'
+  const fullscreenLabel = isFullscreen ? 'Exit Fullscreen' : isIOS ? 'System Fullscreen' : 'Fullscreen'
   const fullscreenIcon = isFullscreen ? ICON_EXIT_FULLSCREEN : ICON_ENTER_FULLSCREEN
   fullscreenToggle.innerHTML = renderTextIconButton(fullscreenIcon, fullscreenLabel)
   fullscreenToggle.title = fullscreenLabel
   fullscreenToggle.setAttribute('aria-label', fullscreenLabel)
-  webFullscreenToggle.innerHTML = renderTextIconButton(ICON_WEB_FULLSCREEN, '网页全屏')
-  webFullscreenToggle.title = '网页全屏'
-  webFullscreenToggle.setAttribute('aria-label', '网页全屏')
+  webFullscreenToggle.innerHTML = renderTextIconButton(ICON_WEB_FULLSCREEN, 'Web Fullscreen')
+  webFullscreenToggle.title = 'Web Fullscreen'
+  webFullscreenToggle.setAttribute('aria-label', 'Web Fullscreen')
   if (isFullscreen && !isNativeFullscreen) {
     syncPseudoFullscreenViewport()
   } else {
@@ -1833,10 +1833,10 @@ async function bootstrap() {
     installPostMessageLoader()
     const currentUrl = new URL(window.location.href)
     setStatus(
-      '正在加载 MMW 资源',
+      'Loading MMW resources',
       shouldShowInitialFontHint
-        ? '初始化 wasm 播放器与原生 Overlay 贴图、字体、音效中。首次加载字体文件很大（约 20MB），请耐心等待。'
-        : '初始化 wasm 播放器与原生 Overlay 贴图、字体、音效中。',
+        ? 'Initializing wasm player and native overlay textures, fonts, and sounds. The first load includes large font files (about 20 MB). Please wait.'
+        : 'Initializing wasm player and native overlay textures, fonts, and sounds.',
     )
     const bounds = previewPanel.getBoundingClientRect()
     const width = bounds.width || 1280
@@ -1873,7 +1873,7 @@ async function bootstrap() {
     if (isPostMessagePreviewRequest(currentUrl)) {
       clearStatus()
       setLocalLoaderVisible(false)
-      setStatus('等待谱面数据', '正在等待父页面发送 3D 预览数据。')
+      setStatus('Waiting for chart data', 'Waiting for the parent page to send 3D preview data.')
       updateUi(true)
       return
     }
@@ -1881,7 +1881,7 @@ async function bootstrap() {
     if ([...currentUrl.searchParams.keys()].length === 0) {
       clearStatus()
       setLocalLoaderVisible(true)
-      sessionWarningMessage = '未检测到 URL 参数，请在下方上传本地文件。'
+      sessionWarningMessage = 'No URL parameters found. Upload local files below.'
       updateUi(true)
       return
     }
@@ -1893,7 +1893,7 @@ async function bootstrap() {
     pushDebugError(error)
     const message = error instanceof Error ? error.message : 'Unknown error'
     currentSnapshot = { ...EMPTY_SNAPSHOT, transportState: 'error', warnings: message }
-    setStatus('预览加载失败', message)
+    setStatus('Preview failed to load', message)
     updateUi(true)
   }
 }
@@ -1905,14 +1905,14 @@ function frameLoop() {
       currentSnapshot = player.getStateSnapshot()
       if (currentSnapshot.transportState === 'error') {
         previewReady = false
-        setStatus('预览运行失败', currentSnapshot.warnings || 'Wasm preview entered error state.')
+        setStatus('Preview failed', currentSnapshot.warnings || 'Wasm preview entered error state.')
       }
     } catch (error) {
       pushDebugError(error)
       const message = error instanceof Error ? error.message : 'Unknown render error'
       previewReady = false
       currentSnapshot = { ...EMPTY_SNAPSHOT, transportState: 'error', warnings: message }
-      setStatus('预览运行失败', message)
+      setStatus('Preview failed', message)
     }
   }
 
@@ -2135,7 +2135,7 @@ applyStageCover(currentConfig.stageCover * 100)
 applyMirror(currentConfig.mirror)
 applySimultaneousLine(currentConfig.simultaneousLine)
 applyLowEffects(currentConfig.effectProfile === 1)
-playToggle.innerHTML = renderTextIconButton(ICON_PLAY, '播放')
+playToggle.innerHTML = renderTextIconButton(ICON_PLAY, 'Play')
 playToggle.dataset.state = 'paused'
 applyFullscreenUi()
 updateUi(true)

@@ -2,7 +2,7 @@ import type { HudEvent, HudRuntimeState } from './types'
 
 const TEAM_POWER = 250000
 const RATING = 26
-const JUDGE_VISIBLE_WINDOW_SEC = 0.24
+const JUDGE_VISIBLE_WINDOW_SEC = 0.3
 const SCORE_DELTA_VISIBLE_WINDOW_SEC = 0.5
 
 const rankBorder = 1200000 + (RATING - 5) * 4100

@@ -9,20 +9,43 @@ namespace MikuMikuWorld::Effect
 	constexpr int UNDER_NOTE_ORDER_THRESHOLD = 5;
 	constexpr float EFFECT_WIDTH_RATIO = 0.84f;
 
+	// Pool sizes match SekaiSL (TapEffectView and LongTapEffectView)
 	static const std::map<EffectType, int> effectPoolSizes =
 	{
+		{ fx_lane_critical, 12 },
+		{ fx_lane_critical_flick, 12 },
+		{ fx_lane_default, 12 },
+
 		{ fx_note_normal_gen, 6 },
+		{ fx_note_normal_aura, 12 },
+
 		{ fx_note_critical_normal_gen, 6 },
+		{ fx_note_critical_normal_aura, 12 },
+
 		{ fx_note_flick_gen, 6 },
+		{ fx_note_flick_aura, 12 },
+
 		{ fx_note_critical_flick_gen, 6 },
+		{ fx_note_critical_flick_aura, 12 },
+
 		{ fx_note_long_gen, 6 },
+		{ fx_note_long_aura, 12 },
+
 		{ fx_note_critical_long_gen, 6 },
-		{ fx_note_flick_flash, 6 },
-		{ fx_note_critical_flick_flash, 6 },
-		{ fx_note_trace_aura, 6 },
-		{ fx_note_critical_trace_aura, 6 },
-		{ fx_note_long_hold_via_aura, 6 },
-		{ fx_note_critical_long_hold_via_aura, 6 },
+		{ fx_note_critical_long_aura, 12 },
+
+		{ fx_note_flick_flash, 5 },
+		{ fx_note_critical_flick_flash, 5 },
+		{ fx_note_long_hold_via_aura, 5 },
+		{ fx_note_critical_long_hold_via_aura, 5 },
+		{ fx_note_trace_aura, 12 },
+		{ fx_note_critical_trace_aura, 12 },
+
+		{ fx_note_hold_aura, 10 },
+		{ fx_note_long_hold_gen, 10 },
+
+		{ fx_note_critical_long_hold_gen_aura, 10 },
+		{ fx_note_critical_long_hold_gen, 10 },
 	};
 
 	static float getEffectXPos(int lane, int width, bool flip)

@@ -2355,9 +2355,25 @@ void main() {
     }
 
     constexpr int HUD_FLAG_SHOW_JUDGE = 1 << 2;
-    constexpr float JUDGE_VISIBLE_WINDOW_SEC = 0.24f;
+    // SekaiSL JudgmentView hides the judgment sprite after 0.3 s.
+    constexpr float JUDGE_VISIBLE_WINDOW_SEC = 0.3f;
+    constexpr float JUDGE_POP_IN_SEC = 0.05f;
     constexpr float SCORE_DELTA_VISIBLE_WINDOW_SEC = 0.5f;
+    // SekaiSL ScoreView add-score tween: slide + fade in over 0.2 s (Quad EaseOut), hide at 0.5 s.
+    constexpr float SCORE_ADD_MOVE_DURATION_SEC = 0.2f;
+    constexpr float SCORE_ADD_SLIDE_PX = 32.0f;
+    // SekaiSL ComboView: numberRoot scales 0.6 -> 1.0 over 0.1 s.
     constexpr float COMBO_BASE_SCALE = 0.85f;
+    constexpr float COMBO_POP_MIN_SCALE = 0.6f;
+    constexpr float COMBO_POP_MAX_SCALE = 1.0f;
+    constexpr float COMBO_POP_DURATION_SEC = 0.1f;
+    // SekaiSL ComboView: effectNumberRoot starts at 0.1 s, scales 1.0 -> 1.4 over 0.1 s, alpha 0.5 -> 0.
+    constexpr float COMBO_EFFECT_DELAY_SEC = 0.1f;
+    constexpr float COMBO_EFFECT_DURATION_SEC = 0.1f;
+    constexpr float COMBO_EFFECT_SCALE_GAIN = 0.4f;
+    constexpr float COMBO_EFFECT_ALPHA = 0.5f;
+    // SekaiSL ComboView AP_EFFECT_SPEED: sin(time * 4.1887903) pulse for all-perfect effects.
+    constexpr float AP_EFFECT_SPEED = 4.1887903f;
     constexpr float COMBO_DIGIT_STEP = 92.0f;
     constexpr float COMBO_GROUP_SCALE = 1.25f;
     constexpr float COMBO_GROUP_OFFSET_Y = -12.0f;
@@ -3764,16 +3780,13 @@ void main() {
 
         const float plusElapsed = chartTimeSec - scorePlusTriggerSec;
         if (scorePlusValue > 0 && plusElapsed >= 0.0f && plusElapsed <= SCORE_DELTA_VISIBLE_WINDOW_SEC) {
-            const float progress = clamp01(plusElapsed / SCORE_DELTA_VISIBLE_WINDOW_SEC);
-            const float entry = clamp01(progress / 0.42f);
-            const float eased = 1.0f - std::pow(0.9f, entry * 12.0f);
-            const float fadeStart = 0.88f;
-            float alpha = std::min(1.0f, 1.3f * eased);
-            if (progress > fadeStart) {
-                alpha *= std::max(0.0f, 1.0f - (progress - fadeStart) / (1.0f - fadeStart));
-            }
-            const float offsetX = -32.0f * (1.0f - eased);
-            const float offsetY = -2.0f * eased;
+            // SekaiSL ScoreView: TweenMove slides the add-score number in over 0.2 s (Quad EaseOut),
+            // the alpha tween fades it in over the same 0.2 s, and DelayCall hides it at 0.5 s.
+            const float entry = clamp01(plusElapsed / SCORE_ADD_MOVE_DURATION_SEC);
+            const float eased = (2.0f - entry) * entry;
+            const float alpha = eased;
+            const float offsetX = -SCORE_ADD_SLIDE_PX * (1.0f - eased);
+            const float offsetY = 0.0f;
             const std::string plusText = "+" + std::to_string(scorePlusValue);
             float cursor = scoreX(290.0f);
             const float plusCenterY = scoreY(74.0f + 11.0f) + offsetY * SCORE_ROOT_SCALE;
@@ -3829,7 +3842,6 @@ void main() {
         }
 
         if (hud.combo > 0) {
-            constexpr float AP_PULSE_ANGULAR = 3.14159265359f * (4.0f / 3.0f);
             auto comboGroupX = [&](float x) {
                 return COMBO_GROUP_CENTER_X + (x - COMBO_GROUP_CENTER_X) * COMBO_GROUP_SCALE;
             };
@@ -3838,7 +3850,8 @@ void main() {
             };
             auto comboGroupS = [&](float v) { return v * COMBO_GROUP_SCALE; };
 
-            const float apAlpha = clamp01((std::sin(chartTimeSec * AP_PULSE_ANGULAR) + 1.0f) * 0.5f);
+            // SekaiSL ComboView: all-perfect effects pulse as (sin(time * 4.1887903) + 1) / 2.
+            const float apAlpha = clamp01((std::sin(chartTimeSec * AP_EFFECT_SPEED) + 1.0f) * 0.5f);
             const float comboTagGlowWidth = 197.0f * 0.67f;
             const float comboTagGlowHeight = 79.0f * 0.67f;
             drawImage(
@@ -3857,14 +3870,19 @@ void main() {
                 ps(comboGroupS(comboTagWidth)),
                 ps(comboGroupS(comboTagHeight)));
             const int latestComboIndex = upperBound(hudTimeline.comboTimes, chartTimeSec) - 1;
-            float comboScale = COMBO_BASE_SCALE;
-            float progress = 1000.0f;
-            if (latestComboIndex >= 0) {
-                progress = (chartTimeSec - hudTimeline.comboTimes[latestComboIndex]) * 60.0f;
-                const float shiftScale = std::min(1.0f, std::max(0.5f, (progress / 8.0f) * 0.5f + 0.5f));
-                comboScale = COMBO_BASE_SCALE * shiftScale;
-            }
-            const float burstAlpha = progress < 14.0f ? std::max(0.0f, 1.0f - progress / 14.0f) : 0.0f;
+            const float comboElapsed =
+                latestComboIndex >= 0 ? std::max(0.0f, chartTimeSec - hudTimeline.comboTimes[latestComboIndex]) : 1.0f;
+            // SekaiSL ComboView.Update: numberRoot localScale = Min(time / 0.1, 1) * 0.4 + 0.6.
+            const float popT = clamp01(comboElapsed / COMBO_POP_DURATION_SEC);
+            const float comboScale = COMBO_BASE_SCALE *
+                (COMBO_POP_MIN_SCALE + (COMBO_POP_MAX_SCALE - COMBO_POP_MIN_SCALE) * popT);
+            // SekaiSL ComboView.Update: effectNumberRoot appears after 0.1 s at 1.0 and grows to 1.4,
+            // while its alpha drops from 0.5 to 0 over 0.1 s.
+            const float effectT = clamp01((comboElapsed - COMBO_EFFECT_DELAY_SEC) / COMBO_EFFECT_DURATION_SEC);
+            const float effectAlpha = (comboElapsed >= COMBO_EFFECT_DELAY_SEC && effectT < 1.0f)
+                ? COMBO_EFFECT_ALPHA * (1.0f - effectT)
+                : 0.0f;
+            const float effectScale = COMBO_BASE_SCALE * (1.0f + COMBO_EFFECT_SCALE_GAIN * effectT);
 
             const std::string comboText = std::to_string(hud.combo);
             const float mid = static_cast<float>(comboText.size()) / 2.0f;
@@ -3876,27 +3894,26 @@ void main() {
                 const Texture& glow = requireTexture(hudTextures, std::string("combo_digit_b_") + ch);
                 const Texture& main = requireTexture(hudTextures, std::string("combo_digit_n_") + ch);
                 const float mainH = ps(comboGroupS(134.0f * comboScale));
-                const float glowH = ps(comboGroupS(150.0f * comboScale));
                 const float mainW = mainH * (static_cast<float>(main.width) / static_cast<float>(main.height));
-                const float glowW = glowH * (static_cast<float>(glow.width) / static_cast<float>(glow.height));
                 const float centerY = comboGroupY(478.0f + comboCenterYOffset * comboScale);
-                const float digitGlowAlpha = std::min(1.0f, 0.18f + apAlpha * 0.82f);
-                drawImage(glow, px(centerX) - glowW * 0.5f, py(centerY) - glowH * 0.5f, glowW, glowH, digitGlowAlpha);
+                // AP effect digits sit behind the number and pulse with the same pop scale
+                // (SekaiSL allPerfectEffectRoot scales 0.6 -> 1.0 and its alpha is the AP pulse).
+                if (apAlpha > 0.001f) {
+                    const float apGlowH = ps(comboGroupS(150.0f * comboScale));
+                    const float apGlowW = apGlowH * (static_cast<float>(glow.width) / static_cast<float>(glow.height));
+                    drawImage(glow, px(centerX) - apGlowW * 0.5f, py(centerY) - apGlowH * 0.5f, apGlowW, apGlowH, apAlpha);
+                }
                 drawImage(main, px(centerX) - mainW * 0.5f, py(centerY) - mainH * 0.5f, mainW, mainH);
 
-                if (burstAlpha > 0.0f) {
-                    // Hit burst pass: intentionally larger than base glow.
-                    const float burstScaleMul = 1.28f + 0.22f * burstAlpha;
-                    const float burstGlowH = glowH * burstScaleMul;
-                    const float burstGlowW = glowW * burstScaleMul;
-                    const float burstGlowAlpha = std::min(1.0f, (0.35f + apAlpha * 0.65f) * burstAlpha);
-                    drawImage(
-                        glow,
-                        px(centerX) - burstGlowW * 0.5f,
-                        py(centerY) - burstGlowH * 0.5f,
-                        burstGlowW,
-                        burstGlowH,
-                        burstGlowAlpha);
+                if (effectAlpha > 0.001f) {
+                    // SekaiSL effectNumberRoot: a second copy of the number that pops out at 1.0 -> 1.4
+                    // and fades from 0.5 alpha to 0.
+                    const float effectLeft = (static_cast<float>(i) - mid + 0.5f) * COMBO_DIGIT_STEP * effectScale;
+                    const float effectX = comboGroupX(1634.0f + effectLeft);
+                    const float effectH = ps(comboGroupS(150.0f * effectScale));
+                    const float effectW = effectH * (static_cast<float>(glow.width) / static_cast<float>(glow.height));
+                    const float effectY = comboGroupY(478.0f + comboCenterYOffset * effectScale);
+                    drawImage(glow, px(effectX) - effectW * 0.5f, py(effectY) - effectH * 0.5f, effectW, effectH, effectAlpha);
                 }
             }
         }
@@ -3904,19 +3921,17 @@ void main() {
         if (hud.showPerfect) {
             const int latestJudgeIndex = upperBound(hudTimeline.judgeTimes, chartTimeSec) - 1;
             if (latestJudgeIndex >= 0) {
-                const float progressFrames = (chartTimeSec - hudTimeline.judgeTimes[latestJudgeIndex]) * 60.0f;
-                if (progressFrames >= 0.0f && progressFrames < 20.0f) {
-                    float alpha = 1.0f;
-                    float rawScale = 2.0f / 3.0f;
-                    if (progressFrames < 2.0f) {
-                        alpha = 0.0f;
-                    } else if (progressFrames < 5.0f) {
-                        rawScale = (2.0f / 3.0f) - std::pow(-1.45f + progressFrames / 4.0f, 4.0f) * (2.0f / 3.0f);
-                    }
-                    const float scale = std::max(0.01f, rawScale * 1.5f);
+                const float judgeElapsed = chartTimeSec - hudTimeline.judgeTimes[latestJudgeIndex];
+                if (judgeElapsed >= 0.0f && judgeElapsed <= JUDGE_VISIBLE_WINDOW_SEC) {
+                    // SekaiSL JudgmentView: localScale = 1 - (1 - Min(time * 20, 1))^3 (Cubic EaseOut pop
+                    // over 0.05 s), shown at full alpha until it hides at 0.3 s.
+                    const float popT = clamp01(judgeElapsed / JUDGE_POP_IN_SEC);
+                    const float inverse = 1.0f - popT;
+                    const float pop = 1.0f - inverse * inverse * inverse;
+                    const float scale = std::max(0.001f, pop * 1.5f);
                     const float w = ps(310.0f * scale);
                     const float h = ps(81.0f * scale);
-                    drawImage(requireTexture(hudTextures, "judge_perfect"), px(960.0f) - w * 0.5f, py(667.5f) - h * 0.5f, w, h, alpha);
+                    drawImage(requireTexture(hudTextures, "judge_perfect"), px(960.0f) - w * 0.5f, py(667.5f) - h * 0.5f, w, h, 1.0f);
                 }
             }
         }

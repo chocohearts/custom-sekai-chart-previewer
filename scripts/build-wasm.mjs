@@ -19,12 +19,21 @@ const publicSusToJsonWasmDir = path.join(publicWasmDir, 'sus-to-json')
 const wasmManifestFile = path.join(generatedDir, 'mmwWasmAsset.ts')
 
 function hasExecutable(name) {
-  try {
-    execFileSync('which', [name], { stdio: 'ignore' })
-    return true
-  } catch {
-    return false
+  const pathValue = process.env.PATH ?? process.env.Path ?? ''
+  const pathDirs = pathValue.split(path.delimiter).filter(Boolean)
+  if (process.platform === 'win32') {
+    const extensions = (process.env.PATHEXT ?? '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean)
+    const candidateNames = [name, ...extensions.map((ext) => `${name}${ext.toLowerCase()}`)]
+    return pathDirs.some((dir) => candidateNames.some((file) => fs.existsSync(path.join(dir, file))))
   }
+  return pathDirs.some((dir) => {
+    try {
+      fs.accessSync(path.join(dir, name), fs.constants.X_OK)
+      return true
+    } catch {
+      return false
+    }
+  })
 }
 
 function findEmscriptenBinDir() {
